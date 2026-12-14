@@ -1,0 +1,46 @@
+class BusinessError(Exception):
+    pass
+
+
+class WeakPassword(BusinessError):
+    pass
+
+
+class DuplicateRegistration(BusinessError):
+    pass
+
+
+class InvalidVerificationLink(BusinessError):
+    pass
+
+
+class InvalidGoogleResponse(BusinessError):
+    pass
+
+
+class DatabaseNotConfigured(BusinessError):
+    pass
+
+
+class DatabaseConnectionFailed(BusinessError):
+    pass
+
+
+class RegistrationFailed(BusinessError):
+    pass
+
+
+class VerificationDeliveryFailed(BusinessError):
+    pass
+
+
+class VerificationFailed(BusinessError):
+    pass
+
+
+class GoogleLoginUnavailable(BusinessError):
+    pass
+
+
+class GoogleAuthenticationFailed(BusinessError):
+    pass

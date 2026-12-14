@@ -1,0 +1,82 @@
+from fastapi import HTTPException
+
+NO_STORE_HEADERS = {"Cache-Control": "no-store"}
+AUTH_HEADERS = {**NO_STORE_HEADERS, "Referrer-Policy": "no-referrer"}
+
+
+class APIError(HTTPException):
+    status_code = 500
+    detail = "Internal server error"
+    headers = NO_STORE_HEADERS
+
+    def __init__(self) -> None:
+        super().__init__(self.status_code, self.detail, self.headers)
+
+
+class WeakPasswordHTTPError(APIError):
+    status_code = 422
+    detail = "Choose a password that does not use a common word"
+
+
+class DuplicateRegistrationHTTPError(APIError):
+    status_code = 409
+    detail = "Email or username is already in use"
+
+
+class RegistrationUnavailable(APIError):
+    status_code = 503
+    detail = "Registration is unavailable"
+
+
+class VerificationEmailFailed(APIError):
+    status_code = 502
+    detail = "Unable to send the verification email"
+
+
+class EmailVerificationUnavailable(APIError):
+    status_code = 503
+    detail = "Email verification is unavailable"
+
+
+class InvalidVerificationLinkHTTPError(APIError):
+    status_code = 400
+    detail = "Invalid or expired verification link"
+
+
+class DatabaseUnavailable(APIError):
+    status_code = 503
+    detail = "Database is unavailable"
+
+
+class GoogleHTTPError(APIError):
+    headers = AUTH_HEADERS
+
+
+class GoogleSignInNotConfigured(GoogleHTTPError):
+    status_code = 503
+    detail = "Google sign-in is not configured"
+
+
+class GoogleSignInUnavailable(GoogleHTTPError):
+    status_code = 502
+    detail = "Google sign-in is unavailable"
+
+
+class InvalidGoogleLoginState(GoogleHTTPError):
+    status_code = 400
+    detail = "Invalid login state"
+
+
+class GoogleAuthorizationIncomplete(GoogleHTTPError):
+    status_code = 400
+    detail = "Authorization was not completed"
+
+
+class GoogleSignInFailed(GoogleHTTPError):
+    status_code = 401
+    detail = "Google sign-in failed"
+
+
+class InvalidGoogleResponseHTTPError(GoogleHTTPError):
+    status_code = 502
+    detail = "Invalid Google sign-in response"

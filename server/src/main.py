@@ -1,13 +1,26 @@
 import uvicorn
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI
+from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
 from src.auth.routers.auth import router as auth_router
+from src.auth.routers.registration import router as registration_router
+from src.core.database import DatabaseLifespan
 from src.core.settings import get_settings
+from src.exceptions.business import BusinessError
+from src.exceptions.handlers import handle_business_error
 
-app = FastAPI()
+app = FastAPI(lifespan=DatabaseLifespan)
 
 settings = get_settings()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[str(settings.client_url).rstrip("/")],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.add_middleware(
     SessionMiddleware,
@@ -19,6 +32,8 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(registration_router)
+app.add_exception_handler(BusinessError, handle_business_error)
 
 
 def main() -> None:

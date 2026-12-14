@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-matcha}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-matcha}
+      POSTGRES_DB: ${POSTGRES_DB:-matcha}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: ghcr.io/amacneil/dbmate:2.39.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER:-matcha}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-matcha}
+      PGDATABASE: ${POSTGRES_DB:-matcha}
+      PGSSLMODE: disable
+    volumes:
+      - ./server/db/migrations:/db/migrations:ro
+    command: ["--url", "postgres:///", "--no-dump-schema", "migrate"]
+
+  server:
+    build: ./server
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER:-matcha}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-matcha}
+      POSTGRES_DB: ${POSTGRES_DB:-matcha}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:8000/auth/callback}
+      SESSION_SECRET_KEY: ${SESSION_SECRET_KEY}
+      GMAIL_SMTP_USERNAME: ${GMAIL_SMTP_USERNAME}
+      GMAIL_SMTP_APP_PASSWORD: ${GMAIL_SMTP_APP_PASSWORD}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:3000}
+      EMAIL_VERIFICATION_URL: ${EMAIL_VERIFICATION_URL:-http://localhost:3000/verify-email}
+    ports:
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  postgres_data:

@@ -1,0 +1,49 @@
+import asyncio
+import smtplib
+import ssl
+from email.headerregistry import Address
+from email.message import EmailMessage
+
+from src.core.settings import get_email_settings
+
+
+def _send_via_gmail(message: EmailMessage, username: str, app_password: str) -> None:
+    with smtplib.SMTP("smtp.gmail.com", 587, timeout=15) as smtp:
+        smtp.starttls(context=ssl.create_default_context())
+        smtp.login(username, app_password)
+        smtp.send_message(message)
+
+
+async def send_email(recipient: str, subject: str, body: str) -> None:
+    settings = get_email_settings()
+    message = EmailMessage()
+    message["From"] = Address(display_name="Matcha", addr_spec=settings.gmail_smtp_username)
+    message["To"] = Address(addr_spec=recipient)
+    message["Subject"] = subject
+    message.set_content(body)
+
+    await asyncio.to_thread(
+        _send_via_gmail,
+        message,
+        settings.gmail_smtp_username,
+        settings.gmail_smtp_app_password.get_secret_value(),
+    )
+
+
+async def send_verification_email(recipient: str, verification_url: str) -> None:
+    await send_email(
+        recipient,
+        "Verify your Matcha email address",
+        "Verify your email address to finish setting up your Matcha account:\n\n"
+        f"{verification_url}\n\n"
+        "If you did not create a Matcha account, you can ignore this email.",
+    )
+
+
+async def send_password_reset_email(recipient: str, reset_url: str) -> None:
+    await send_email(
+        recipient,
+        "Reset your Matcha password",
+        f"Use this link to reset your Matcha password:\n\n{reset_url}\n\n"
+        "If you did not request a password reset, you can ignore this email.",
+    )
