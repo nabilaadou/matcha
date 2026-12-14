@@ -1,0 +1,39 @@
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python and FastAPI
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+/server/build/
+/server/dist/
+
+# Node.js and Next.js
+node_modules/
+.next/
+/client/out/
+.turbo/
+*.tsbuildinfo
+next-env.d.ts
+/client/coverage/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local editor and OS files
+*.swp
+.DS_Store
+Thumbs.db

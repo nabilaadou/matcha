@@ -1,0 +1,30 @@
+[project]
+name = "server"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "nabilaadou", email = "nabilaadou@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "authlib>=1.9.11",
+    "fastapi>=0.168.0",
+    "httpx2>=2.18.1",
+    "itsdangerous>=2.2.0",
+    "joserfc>=1.8.0",
+    "pydantic-settings>=2.15.0",
+    "starlette>=1.10.0",
+    "uvicorn>=0.57.0",
+]
+
+[project.scripts]
+server = "src.main:main"
+
+[build-system]
+requires = ["uv_build>=0.12.16,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "src"
+module-root = ""
