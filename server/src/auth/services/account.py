@@ -5,6 +5,7 @@ from secrets import token_urlsafe
 from smtplib import SMTPException
 from typing import Annotated
 from urllib.parse import urlencode
+from uuid import UUID
 
 from argon2.exceptions import Argon2Error, InvalidHashError
 from fastapi import Depends
@@ -86,6 +87,18 @@ class AccountService:
             await self.gmail_service.send_verification_email(email, link)
         except ValidationError:
             raise RegistrationFailed from None
+        except (SMTPException, OSError, ValueError):
+            raise VerificationDeliveryFailed from None
+
+    async def verify_new_email(self, user_id: UUID, email: str) -> None:
+        await self.account_token_repository.delete_reset(user_id)
+        token = token_urlsafe(32)
+        await self.account_token_repository.save_verification(
+            user_id, email, sha256(token.encode()).digest()
+        )
+        link = f"{self.settings.email_verification_url}?{urlencode({'token': token})}"
+        try:
+            await self.gmail_service.send_verification_email(email, link)
         except (SMTPException, OSError, ValueError):
             raise VerificationDeliveryFailed from None
 

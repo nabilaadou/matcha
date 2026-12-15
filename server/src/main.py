@@ -8,6 +8,7 @@ from src.core.database import DatabaseLifespan
 from src.core.settings import get_settings
 from src.exceptions.business import BusinessError
 from src.exceptions.handlers import handle_business_error
+from src.user.routers.profile import router as profile_router
 
 app = FastAPI(lifespan=DatabaseLifespan)
 
@@ -31,6 +32,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(profile_router)
 app.add_exception_handler(BusinessError, handle_business_error)
 
 

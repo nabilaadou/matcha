@@ -106,3 +106,9 @@ class AccountTokenRepository:
             (user_id, token_hash),
         )
         return cursor.rowcount == 1
+
+    async def delete_reset(self, user_id: UUID) -> None:
+        await self.connection.execute(
+            "DELETE FROM account_tokens WHERE user_id = %s AND purpose = 'password_reset'",
+            (user_id,),
+        )
