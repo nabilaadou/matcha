@@ -11,4 +11,3 @@ class Profile:
     gender: str | None
     sexual_preference: str
     biography: str | None
-    profile_completed_at: datetime | None

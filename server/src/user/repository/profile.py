@@ -21,7 +21,7 @@ class ProfileRepository:
             await cursor.execute(
                 """
                 SELECT first_name, last_name, email, email_verified_at, gender, sexual_preference,
-                       biography, profile_completed_at
+                       biography
                 FROM users WHERE id = %s
                 """,
                 (user_id,),
@@ -48,13 +48,3 @@ class ProfileRepository:
         query = sql.SQL("UPDATE users SET {} WHERE id = %s").format(set_clause)
         parameters.append(user_id)
         await self.connection.execute(query, parameters)
-
-    async def set_completion(self, user_id: UUID, complete: bool) -> None:
-        await self.connection.execute(
-            """
-            UPDATE users SET profile_completed_at =
-                CASE WHEN %s THEN COALESCE(profile_completed_at, now()) ELSE NULL END
-            WHERE id = %s
-            """,
-            (complete, user_id),
-        )

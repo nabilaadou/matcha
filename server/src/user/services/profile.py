@@ -45,18 +45,4 @@ class ProfileService:
         if "email" in fields:
             await self.account_service.verify_new_email(user_id, fields["email"])
 
-        profile = await self.get(user_id)
-        await self.profile_repository.set_completion(
-            user_id,
-            all(
-                (
-                    profile.first_name,
-                    profile.last_name,
-                    profile.email,
-                    profile.gender,
-                    profile.sexual_preference,
-                    profile.biography,
-                )
-            ),
-        )
         return await self.get(user_id)
