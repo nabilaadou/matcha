@@ -125,3 +125,8 @@ class PictureTooLargeHTTPError(APIError):
 class StorageUnavailableHTTPError(APIError):
     status_code = 503
     detail = "Picture storage unavailable"
+
+
+class UnknownInterestHTTPError(APIError):
+    status_code = 422
+    detail = "Choose interests from the available catalog"

@@ -4,6 +4,7 @@ from fastapi.responses import Response
 
 from src.exceptions.business import (
     BusinessError,
+    UnknownInterest,
     StorageUnavailable,
     PictureTooLarge,
     InvalidPicture,
@@ -28,6 +29,7 @@ from src.exceptions.business import (
 )
 from src.exceptions.http import (
     APIError,
+    UnknownInterestHTTPError,
     StorageUnavailableHTTPError,
     PictureTooLargeHTTPError,
     InvalidPictureHTTPError,
@@ -51,6 +53,7 @@ from src.exceptions.http import (
 )
 
 BUSINESS_HTTP_ERRORS: dict[type[BusinessError], type[APIError]] = {
+    UnknownInterest: UnknownInterestHTTPError,
     StorageUnavailable: StorageUnavailableHTTPError,
     PictureTooLarge: PictureTooLargeHTTPError,
     InvalidPicture: InvalidPictureHTTPError,

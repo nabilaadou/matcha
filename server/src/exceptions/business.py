@@ -84,3 +84,7 @@ class PictureTooLarge(BusinessError):
 
 class StorageUnavailable(BusinessError):
     pass
+
+
+class UnknownInterest(BusinessError):
+    pass
