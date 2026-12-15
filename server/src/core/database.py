@@ -14,8 +14,6 @@ class DatabaseLifespan:
 
     async def __aenter__(self) -> None:
         database_url = get_settings().database_url
-        if database_url is None:
-            return
 
         pool = AsyncConnectionPool(
             conninfo=database_url.get_secret_value(),

@@ -19,7 +19,7 @@ class BlobService:
         return ContainerClient(
             self.settings.blob_endpoint,
             self.settings.blob_container,
-            credential=AzureNamedKeyCredential("matcha", self.settings.azurite_key.get_secret_value()),
+            credential=AzureNamedKeyCredential(self.settings.azurite_account, self.settings.azurite_key.get_secret_value()),
             api_version="2023-11-03",
             retry_total=2,
         )

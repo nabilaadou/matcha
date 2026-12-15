@@ -52,11 +52,6 @@ class GoogleHTTPError(APIError):
     headers = AUTH_HEADERS
 
 
-class GoogleSignInNotConfigured(GoogleHTTPError):
-    status_code = 503
-    detail = "Google sign-in is not configured"
-
-
 class GoogleSignInUnavailable(GoogleHTTPError):
     status_code = 502
     detail = "Google sign-in is unavailable"

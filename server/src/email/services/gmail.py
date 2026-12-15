@@ -24,8 +24,6 @@ class GmailService:
     async def send_email(self, recipient: str, subject: str, body: str) -> None:
         username = self.settings.gmail_smtp_username
         app_password = self.settings.gmail_smtp_app_password
-        if username is None or app_password is None:
-            raise ValueError("Gmail SMTP credentials are not configured")
 
         message = EmailMessage()
         message["From"] = Address(display_name="Matcha", addr_spec=username)
