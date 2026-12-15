@@ -44,3 +44,23 @@ class GoogleLoginUnavailable(BusinessError):
 
 class GoogleAuthenticationFailed(BusinessError):
     pass
+
+
+class InvalidCredentials(BusinessError):
+    pass
+
+
+class InvalidSession(BusinessError):
+    pass
+
+
+class AccountConflict(BusinessError):
+    pass
+
+
+class InvalidPasswordResetLink(BusinessError):
+    pass
+
+
+class PasswordResetFailed(BusinessError):
+    pass

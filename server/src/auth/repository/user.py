@@ -48,3 +48,37 @@ class UserRepository:
             (email, username),
         )
         return await cursor.fetchone()
+
+    async def find_credentials(self, username: str) -> tuple[UUID, str] | None:
+        cursor = await self.connection.execute(
+            """
+            SELECT id, password_hash FROM users
+            WHERE username = %s AND password_hash IS NOT NULL AND email_verified_at IS NOT NULL
+            FOR UPDATE
+            """,
+            (username,),
+        )
+        return await cursor.fetchone()
+
+    async def get_or_create_google(self, subject: str, email: str) -> UUID | None:
+        cursor = await self.connection.execute(
+            "SELECT id FROM users WHERE google_subject = %s", (subject,)
+        )
+        row = await cursor.fetchone()
+        if row:
+            return row[0]
+
+        cursor = await self.connection.execute(
+            """
+            INSERT INTO users (google_subject, email, email_verified_at)
+            VALUES (%s, %s, now()) ON CONFLICT DO NOTHING RETURNING id
+            """,
+            (subject, email),
+        )
+        row = await cursor.fetchone()
+        return row[0] if row else None
+
+    async def update_password(self, user_id: UUID, password_hash: str) -> None:
+        await self.connection.execute(
+            "UPDATE users SET password_hash = %s WHERE id = %s", (password_hash, user_id)
+        )

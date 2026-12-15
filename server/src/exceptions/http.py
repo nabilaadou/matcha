@@ -80,3 +80,28 @@ class GoogleSignInFailed(GoogleHTTPError):
 class InvalidGoogleResponseHTTPError(GoogleHTTPError):
     status_code = 502
     detail = "Invalid Google sign-in response"
+
+
+class InvalidCredentialsHTTPError(APIError):
+    status_code = 401
+    detail = "Invalid username or password"
+
+
+class InvalidSessionHTTPError(APIError):
+    status_code = 401
+    detail = "Invalid or expired session"
+
+
+class AccountConflictHTTPError(APIError):
+    status_code = 409
+    detail = "This email already belongs to another account"
+
+
+class InvalidPasswordResetLinkHTTPError(APIError):
+    status_code = 400
+    detail = "Invalid or expired password reset link"
+
+
+class PasswordResetFailedHTTPError(APIError):
+    status_code = 503
+    detail = "Password reset is unavailable"

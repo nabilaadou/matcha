@@ -4,6 +4,11 @@ from fastapi.responses import Response
 
 from src.exceptions.business import (
     BusinessError,
+    PasswordResetFailed,
+    InvalidPasswordResetLink,
+    AccountConflict,
+    InvalidSession,
+    InvalidCredentials,
     RegistrationFailed,
     VerificationDeliveryFailed,
     VerificationFailed,
@@ -18,6 +23,11 @@ from src.exceptions.business import (
 )
 from src.exceptions.http import (
     APIError,
+    PasswordResetFailedHTTPError,
+    InvalidPasswordResetLinkHTTPError,
+    AccountConflictHTTPError,
+    InvalidSessionHTTPError,
+    InvalidCredentialsHTTPError,
     RegistrationUnavailable,
     VerificationEmailFailed,
     EmailVerificationUnavailable,
@@ -31,6 +41,11 @@ from src.exceptions.http import (
 )
 
 BUSINESS_HTTP_ERRORS: dict[type[BusinessError], type[APIError]] = {
+    PasswordResetFailed: PasswordResetFailedHTTPError,
+    InvalidPasswordResetLink: InvalidPasswordResetLinkHTTPError,
+    AccountConflict: AccountConflictHTTPError,
+    InvalidSession: InvalidSessionHTTPError,
+    InvalidCredentials: InvalidCredentialsHTTPError,
     RegistrationFailed: RegistrationUnavailable,
     VerificationDeliveryFailed: VerificationEmailFailed,
     VerificationFailed: EmailVerificationUnavailable,

@@ -4,7 +4,6 @@ from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
 from src.auth.routers.auth import router as auth_router
-from src.auth.routers.registration import router as registration_router
 from src.core.database import DatabaseLifespan
 from src.core.settings import get_settings
 from src.exceptions.business import BusinessError
@@ -32,7 +31,6 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
-app.include_router(registration_router)
 app.add_exception_handler(BusinessError, handle_business_error)
 
 
