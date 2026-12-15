@@ -64,3 +64,23 @@ class InvalidPasswordResetLink(BusinessError):
 
 class PasswordResetFailed(BusinessError):
     pass
+
+
+class PictureNotFound(BusinessError):
+    pass
+
+
+class PictureLimit(BusinessError):
+    pass
+
+
+class InvalidPicture(BusinessError):
+    pass
+
+
+class PictureTooLarge(BusinessError):
+    pass
+
+
+class StorageUnavailable(BusinessError):
+    pass

@@ -4,6 +4,11 @@ from fastapi.responses import Response
 
 from src.exceptions.business import (
     BusinessError,
+    StorageUnavailable,
+    PictureTooLarge,
+    InvalidPicture,
+    PictureLimit,
+    PictureNotFound,
     PasswordResetFailed,
     InvalidPasswordResetLink,
     AccountConflict,
@@ -23,6 +28,11 @@ from src.exceptions.business import (
 )
 from src.exceptions.http import (
     APIError,
+    StorageUnavailableHTTPError,
+    PictureTooLargeHTTPError,
+    InvalidPictureHTTPError,
+    PictureLimitHTTPError,
+    PictureNotFoundHTTPError,
     PasswordResetFailedHTTPError,
     InvalidPasswordResetLinkHTTPError,
     AccountConflictHTTPError,
@@ -41,6 +51,11 @@ from src.exceptions.http import (
 )
 
 BUSINESS_HTTP_ERRORS: dict[type[BusinessError], type[APIError]] = {
+    StorageUnavailable: StorageUnavailableHTTPError,
+    PictureTooLarge: PictureTooLargeHTTPError,
+    InvalidPicture: InvalidPictureHTTPError,
+    PictureLimit: PictureLimitHTTPError,
+    PictureNotFound: PictureNotFoundHTTPError,
     PasswordResetFailed: PasswordResetFailedHTTPError,
     InvalidPasswordResetLink: InvalidPasswordResetLinkHTTPError,
     AccountConflict: AccountConflictHTTPError,

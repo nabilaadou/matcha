@@ -105,3 +105,28 @@ class InvalidPasswordResetLinkHTTPError(APIError):
 class PasswordResetFailedHTTPError(APIError):
     status_code = 503
     detail = "Password reset is unavailable"
+
+
+class PictureNotFoundHTTPError(APIError):
+    status_code = 404
+    detail = "Picture not found"
+
+
+class PictureLimitHTTPError(APIError):
+    status_code = 409
+    detail = "You can upload up to five pictures"
+
+
+class InvalidPictureHTTPError(APIError):
+    status_code = 422
+    detail = "Provide a valid JPEG, PNG or WebP image of at most 20 megapixels"
+
+
+class PictureTooLargeHTTPError(APIError):
+    status_code = 413
+    detail = "Pictures must be 5 MiB or smaller"
+
+
+class StorageUnavailableHTTPError(APIError):
+    status_code = 503
+    detail = "Picture storage unavailable"

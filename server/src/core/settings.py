@@ -16,6 +16,9 @@ class Settings(BaseSettings):
         hide_input_in_errors=True,
     )
 
+    azurite_key: SecretStr = Field(min_length=1)
+    blob_endpoint: str = "http://127.0.0.1:10000/matcha"
+    blob_container: str = "profile-pictures"
     google_client_id: str = Field(min_length=1)
     google_client_secret: SecretStr = Field(min_length=1)
     google_redirect_uri: HttpUrl = HttpUrl("http://localhost:8000/auth/google/callback")
