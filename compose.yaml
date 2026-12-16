@@ -1,4 +1,14 @@
 services:
+  nginx:
+    image: nginx:stable-alpine
+    depends_on: [client, server]
+    networks: [frontend, backend]
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "127.0.0.1:${CLIENT_PORT:?required}:8080"
+      - "127.0.0.1:${SERVER_PORT:?required}:8081"
+
   azurite:
     image: mcr.microsoft.com/azure-storage/azurite:latest
     command: azurite-blob --blobHost 0.0.0.0 --location /data --disableProductStyleUrl
@@ -42,9 +52,9 @@ services:
     command: ["--url", "postgres:///", "--no-dump-schema", "migrate"]
 
   server:
-    networks: [default, storage]
+    networks: [backend, storage]
     build: ./server
-    command: ["/app/.venv/bin/uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/src"]
+    command: ["/app/.venv/bin/uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "/app/src", "--proxy-headers", "--forwarded-allow-ips", "*"]
     volumes:
       - ./server/src:/app/src:ro
     depends_on:
@@ -63,6 +73,7 @@ services:
       AZURITE_ACCOUNT: ${AZURITE_ACCOUNT:?required}
       BLOB_ENDPOINT: ${BLOB_ENDPOINT:?required}
       BLOB_CONTAINER: ${BLOB_CONTAINER:?required}
+      LOCATIONIQ_TOKEN: ${LOCATIONIQ_TOKEN:?required}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?required}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?required}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:?required}
@@ -72,10 +83,10 @@ services:
       CLIENT_URL: ${CLIENT_URL:?required}
       EMAIL_VERIFICATION_URL: ${EMAIL_VERIFICATION_URL:?required}
       PASSWORD_RESET_URL: ${PASSWORD_RESET_URL:?required}
-    ports:
-      - "127.0.0.1:${SERVER_PORT:?required}:8000"
+
 
   client:
+    networks: [frontend]
     build:
       context: ./client
       target: development
@@ -86,10 +97,11 @@ services:
       - ./client/next.config.mjs:/app/next.config.mjs:ro
     depends_on:
       - server
-    ports:
-      - "127.0.0.1:${CLIENT_PORT:?required}:3000"
+
 
 networks:
+  frontend:
+  backend:
   storage:
     internal: true
 

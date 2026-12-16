@@ -88,3 +88,15 @@ class StorageUnavailable(BusinessError):
 
 class UnknownInterest(BusinessError):
     pass
+
+
+class GeocodingUnavailable(BusinessError):
+    pass
+
+
+class GeocodingUnconfigured(BusinessError):
+    pass
+
+
+class NoCityFound(BusinessError):
+    pass

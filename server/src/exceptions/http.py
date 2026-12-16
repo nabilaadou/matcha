@@ -130,3 +130,18 @@ class StorageUnavailableHTTPError(APIError):
 class UnknownInterestHTTPError(APIError):
     status_code = 422
     detail = "Choose interests from the available catalog"
+
+
+class GeocodingUnavailableHTTPError(APIError):
+    status_code = 503
+    detail = "City lookup is unavailable. Try again or move the pin."
+
+
+class GeocodingUnconfiguredHTTPError(APIError):
+    status_code = 503
+    detail = "Device location needs a LocationIQ token. Try again or move the pin."
+
+
+class NoCityFoundHTTPError(APIError):
+    status_code = 422
+    detail = "No city was found at this position. Try again or move the pin."

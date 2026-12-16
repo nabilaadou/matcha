@@ -4,6 +4,9 @@ from fastapi.responses import Response
 
 from src.exceptions.business import (
     BusinessError,
+    NoCityFound,
+    GeocodingUnconfigured,
+    GeocodingUnavailable,
     UnknownInterest,
     StorageUnavailable,
     PictureTooLarge,
@@ -29,6 +32,9 @@ from src.exceptions.business import (
 )
 from src.exceptions.http import (
     APIError,
+    NoCityFoundHTTPError,
+    GeocodingUnconfiguredHTTPError,
+    GeocodingUnavailableHTTPError,
     UnknownInterestHTTPError,
     StorageUnavailableHTTPError,
     PictureTooLargeHTTPError,
@@ -53,6 +59,9 @@ from src.exceptions.http import (
 )
 
 BUSINESS_HTTP_ERRORS: dict[type[BusinessError], type[APIError]] = {
+    NoCityFound: NoCityFoundHTTPError,
+    GeocodingUnconfigured: GeocodingUnconfiguredHTTPError,
+    GeocodingUnavailable: GeocodingUnavailableHTTPError,
     UnknownInterest: UnknownInterestHTTPError,
     StorageUnavailable: StorageUnavailableHTTPError,
     PictureTooLarge: PictureTooLargeHTTPError,
