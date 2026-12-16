@@ -65,4 +65,4 @@ Run `make up`. Nginx is the only published service. It proxies the client on loc
 
 On `/profile`, click the map, drag the pin, or use device location to place it. Save sends the selected point to FastAPI, which calls LocationIQ once. Set `LOCATIONIQ_TOKEN` in the root `.env` and recreate the server container to enable lookup.
 
-The existing `users` columns hold the coordinates, a single city and country label, and the location source. Device saves also record the browser’s accuracy when supplied and a consent timestamp. Moving the pin makes the position manual, and saving it clears both device fields.
+The `user_locations` table holds the coordinates, a single city and country label, and the location source. Each user can have one location row, which is deleted when the account is deleted. Device saves also record the browser’s accuracy when supplied and a consent timestamp. Moving the pin makes the position manual, and saving it clears both device fields.
