@@ -87,7 +87,7 @@ class AccountService:
                 await self.account_token_repository.save_verification(
                     user_id, email, sha256(token.encode()).digest()
                 )
-                await self.gmail_service.send_verification_email(email, self._verification_link(token))
+            await self.gmail_service.send_verification_email(email, self._verification_link(token))
         except (Argon2Error, InvalidHashError, PsycopgError, RedisError):
             raise RegistrationFailed from None
         except ValidationError:
@@ -143,7 +143,5 @@ class AccountService:
         except Argon2Error:
             raise PasswordResetFailed from None
 
-        if not await self.account_token_repository.consume_reset(user_id, token_hash):
-            raise InvalidPasswordResetLink
         await self.user_repository.update_password(user_id, password_hash)
         await self.session_repository.revoke_all(user_id)
