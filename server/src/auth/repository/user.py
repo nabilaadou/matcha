@@ -82,3 +82,20 @@ class UserRepository:
         await self.connection.execute(
             "UPDATE users SET password_hash = %s WHERE id = %s", (password_hash, user_id)
         )
+
+    async def lock_unverified(self, user_id: UUID) -> bool:
+        cursor = await self.connection.execute(
+            "SELECT id FROM users WHERE id = %s AND email_verified_at IS NULL FOR UPDATE",
+            (user_id,),
+        )
+        return await cursor.fetchone() is not None
+
+    async def mark_email_verified(self, user_id: UUID, email: str) -> bool:
+        cursor = await self.connection.execute(
+            """
+            UPDATE users SET email_verified_at = now()
+            WHERE id = %s AND email = %s AND email_verified_at IS NULL
+            """,
+            (user_id, email),
+        )
+        return cursor.rowcount == 1

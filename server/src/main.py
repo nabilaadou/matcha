@@ -1,5 +1,9 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 import uvicorn
 from fastapi import FastAPI
+from redis.asyncio import Redis
 from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -13,7 +17,20 @@ from src.user.routers.location import router as location_router
 from src.user.routers.picture import router as picture_router
 from src.user.routers.profile import router as profile_router
 
-app = FastAPI(lifespan=DatabaseLifespan)
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    redis = Redis.from_url(
+        get_settings().redis_url.get_secret_value(), socket_connect_timeout=2, socket_timeout=2
+    )
+    async with DatabaseLifespan(app), redis:
+        app.state.redis = redis
+        try:
+            yield
+        finally:
+            del app.state.redis
+
+
+app = FastAPI(lifespan=lifespan)
 
 settings = get_settings()
 

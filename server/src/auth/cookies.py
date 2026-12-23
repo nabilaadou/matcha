@@ -4,13 +4,12 @@ from fastapi import Response
 
 from src.auth.schemas.session import Tokens
 from src.auth.services.jwt import JWTService
-from src.exceptions.http import AUTH_HEADERS
 
 
 class AuthCookies:
     @staticmethod
     def set(response: Response, tokens: Tokens) -> None:
-        response.headers.update(AUTH_HEADERS)
+        response.headers["Cache-Control"] = "no-store"
         remaining = max(0, tokens.expires - int(time()))
         response.set_cookie(
             "access_token",

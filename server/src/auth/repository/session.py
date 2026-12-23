@@ -56,6 +56,12 @@ class SessionRepository:
         )
         return await cursor.fetchone() is not None
 
+    async def mark_seen(self, session_id: UUID, user_id: UUID) -> None:
+        await self.connection.execute(
+            "UPDATE sessions SET last_seen_at = now() WHERE id = %s AND user_id = %s",
+            (session_id, user_id),
+        )
+
     async def list_active(self, user_id: UUID) -> list[SessionInfo]:
         async with self.connection.cursor(row_factory=class_row(SessionInfo)) as cursor:
             await cursor.execute(

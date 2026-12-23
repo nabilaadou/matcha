@@ -1,6 +1,8 @@
 from typing import Annotated
 
-from pydantic import BaseModel, EmailStr, Field, SecretStr, StringConstraints, field_validator
+from pydantic import BaseModel, Field, SecretStr, StringConstraints, field_validator
+
+from src.auth.schemas.email import Mailbox
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Username = Annotated[
@@ -9,7 +11,7 @@ Username = Annotated[
 
 
 class RegistrationRequest(BaseModel):
-    email: EmailStr
+    email: Mailbox
     username: Username
     first_name: Name
     last_name: Name

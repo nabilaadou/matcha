@@ -13,6 +13,7 @@ class Settings(BaseSettings):
         hide_input_in_errors=True,
     )
 
+    redis_url: SecretStr = SecretStr("redis://localhost:6379/0")
     locationiq_token: SecretStr
     azurite_account: str = Field(min_length=1)
     azurite_key: SecretStr = Field(min_length=1)

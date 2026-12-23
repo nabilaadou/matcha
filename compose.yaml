@@ -18,6 +18,16 @@ services:
     volumes:
       - azurite_data:/data
 
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    networks: [storage]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
   postgres:
     image: postgres:17
     command: ["postgres", "-p", "${POSTGRES_PORT:?required}"]
@@ -58,11 +68,14 @@ services:
     volumes:
       - ./server/src:/app/src:ro
     depends_on:
+      redis:
+        condition: service_healthy
       azurite:
         condition: service_started
       migrate:
         condition: service_completed_successfully
     environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       POSTGRES_HOST: ${POSTGRES_HOST:?required}
       POSTGRES_PORT: ${POSTGRES_PORT:?required}
       POSTGRES_SSLMODE: ${POSTGRES_SSLMODE:?required}
