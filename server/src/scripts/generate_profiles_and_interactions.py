@@ -9,7 +9,7 @@ from pathlib import Path
 from random import Random
 from uuid import UUID, uuid5
 
-from src.ml.features import FEATURE_NAMES, distance_km
+from src.ml.train import FEATURE_NAMES, distance_km
 
 ARTIFACTS = Path(__file__).resolve().parents[1] / "artifacts"
 PICTURE_NAMESPACE = UUID("3b405066-0497-4d4e-8d27-2d58daf3cf5b")
