@@ -6,7 +6,7 @@ from psycopg import AsyncConnection
 from psycopg.rows import class_row
 
 from src.core.database import get_database_connection
-from src.user.schemas.location import Location
+from src.profile.schemas.location import Location
 
 
 class LocationRepository:

@@ -13,11 +13,6 @@ CREATE TABLE users (
     sexual_preference text NOT NULL DEFAULT 'bisexual',
     biography text,
     fame_rating integer NOT NULL DEFAULT 0,
-    location_source text,
-    location_name text,
-    latitude double precision,
-    longitude double precision,
-    gps_consent_at timestamptz,
     profile_completed_at timestamptz,
     last_seen_at timestamptz,
     created_at timestamptz NOT NULL DEFAULT now()

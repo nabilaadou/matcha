@@ -11,9 +11,9 @@ from src.browse.repository.browse import BrowseRepository
 from src.browse.schemas.browse import BrowseProfile, BrowseQuery, BrowseRequest, BrowseResult
 from src.browse.services.ranker import RankerService
 from src.browse.services.snapshots import get_snapshot, get_snapshot_redis, save_snapshot
-from src.user.repository.interest import InterestRepository
-from src.user.repository.location import LocationRepository
-from src.user.schemas.location import Location
+from src.profile.repository.interest import InterestRepository
+from src.profile.repository.location import LocationRepository
+from src.profile.schemas.location import Location
 
 
 class BrowseService:

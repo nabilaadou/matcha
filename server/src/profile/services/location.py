@@ -3,9 +3,9 @@ from uuid import UUID
 
 from fastapi import Depends
 
-from src.user.repository.location import LocationRepository
-from src.user.schemas.location import Location, LocationUpdate
-from src.user.services.geocoder import GeocoderService
+from src.profile.repository.location import LocationRepository
+from src.profile.schemas.location import Location, LocationUpdate
+from src.profile.services.geocoder import GeocoderService
 
 
 class LocationService:

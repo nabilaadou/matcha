@@ -7,12 +7,17 @@ from fastapi import Depends, UploadFile
 from PIL import Image, ImageOps
 
 from src.exceptions.business import (
-    InvalidPicture, InvalidSession, PictureLimit, PictureNotFound, PictureTooLarge,
+    InvalidPicture,
+    InvalidSession,
+    PictureLimit,
+    PictureNotFound,
+    PictureTooLarge,
 )
-from src.user.repository.picture import PictureRepository
-from src.user.repository.profile import ProfileRepository
-from src.user.schemas.picture import Picture
-from src.user.services.blob import BlobService
+from src.exceptions.http import ProfileNotFound
+from src.profile.repository.picture import PictureRepository
+from src.profile.repository.profile import ProfileRepository
+from src.profile.schemas.picture import Picture
+from src.profile.services.blob import BlobService
 
 
 class PictureService:
@@ -73,6 +78,12 @@ class PictureService:
             raise PictureNotFound
         return await self.blob_service.read(picture_id)
 
+    async def read_primary(self, viewer_id: UUID, user_id: UUID) -> bytes:
+        picture_id = await self.picture_repository.get_visible_primary(viewer_id, user_id)
+        if picture_id is None:
+            raise PictureNotFound
+        return await self.blob_service.read(picture_id)
+
     async def select_primary(self, user_id: UUID, picture_id: UUID) -> None:
         await self._lock(user_id)
         pictures = await self.list_pictures(user_id)
@@ -91,3 +102,11 @@ class PictureService:
         if target.is_profile_picture and pictures:
             await self.picture_repository.select_primary(user_id, pictures[0].id)
         await self.blob_service.delete(picture_id)
+
+    async def read_public(self, viewer_id: UUID, user_id: UUID, picture_id: UUID) -> bytes:
+        profile = await self.profile_repository.get_public(viewer_id, user_id)
+        if profile is None:
+            raise ProfileNotFound
+        if picture_id not in profile.picture_ids:
+            raise PictureNotFound
+        return await self.blob_service.read(picture_id)

@@ -14,6 +14,8 @@ from src.exceptions.business import PictureNotFound, StorageUnavailable
 class BlobService:
     def __init__(self, settings: Annotated[Settings, Depends(get_settings)]) -> None:
         self.settings = settings
+        prefix = settings.blob_picture_prefix.strip().strip("/")
+        self.picture_prefix = f"{prefix}/" if prefix else ""
 
     def _container(self) -> ContainerClient:
         return ContainerClient(
@@ -32,7 +34,7 @@ class BlobService:
                 except ResourceExistsError:
                     pass
                 await container.upload_blob(
-                    f"{picture_id}.webp", image, content_settings=ContentSettings(content_type="image/webp")
+                    f"{self.picture_prefix}{picture_id}.webp", image, content_settings=ContentSettings(content_type="image/webp")
                 )
         except AzureError:
             raise StorageUnavailable from None
@@ -40,7 +42,7 @@ class BlobService:
     async def read(self, picture_id: UUID) -> bytes:
         try:
             async with self._container() as container:
-                stream = await container.download_blob(f"{picture_id}.webp")
+                stream = await container.download_blob(f"{self.picture_prefix}{picture_id}.webp")
                 return await stream.readall()
         except ResourceNotFoundError:
             raise PictureNotFound from None
@@ -50,7 +52,7 @@ class BlobService:
     async def delete(self, picture_id: UUID) -> None:
         try:
             async with self._container() as container:
-                await container.delete_blob(f"{picture_id}.webp")
+                await container.delete_blob(f"{self.picture_prefix}{picture_id}.webp")
         except ResourceNotFoundError:
             return
         except AzureError:

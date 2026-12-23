@@ -6,7 +6,7 @@ from psycopg import AsyncConnection
 from psycopg.rows import class_row
 
 from src.core.database import get_database_connection
-from src.user.schemas.picture import Picture
+from src.profile.schemas.picture import Picture
 
 
 class PictureRepository:
@@ -26,6 +26,24 @@ class PictureRepository:
                 (user_id,),
             )
             return await cursor.fetchall()
+
+    async def get_visible_primary(self, viewer_id: UUID, user_id: UUID) -> UUID | None:
+        cursor = await self.connection.execute(
+            """
+            SELECT p.id
+            FROM profile_pictures p JOIN users u ON u.id = p.user_id
+            WHERE p.user_id = %(user)s AND p.is_profile_picture
+              AND u.email_verified_at IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM profile_activity b WHERE b.kind = 'block'
+                  AND ((b.actor_id = %(viewer)s AND b.target_id = %(user)s)
+                    OR (b.actor_id = %(user)s AND b.target_id = %(viewer)s))
+              )
+            """,
+            {"viewer": viewer_id, "user": user_id},
+        )
+        row = await cursor.fetchone()
+        return row[0] if row else None
 
     async def create(self, user_id: UUID, picture: Picture) -> None:
         await self.connection.execute(
@@ -47,3 +65,14 @@ class PictureRepository:
         await self.connection.execute(
             "DELETE FROM profile_pictures WHERE user_id = %s AND id = %s", (user_id, picture_id)
         )
+
+    async def both_have_primary_pictures(self, first: UUID, second: UUID) -> bool:
+        cursor = await self.connection.execute(
+            """
+            SELECT 1 FROM profile_pictures
+            WHERE user_id IN (%s, %s) AND is_profile_picture
+            HAVING count(*) = 2
+            """,
+            (first, second),
+        )
+        return await cursor.fetchone() is not None

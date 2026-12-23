@@ -34,6 +34,14 @@ class InterestRepository:
     async def add(self, user_id: UUID, tags: list[str]) -> None:
         await self.connection.execute(
             """
+            INSERT INTO interest_tags (name)
+            SELECT tag FROM unnest(%s::text[]) AS tags(tag) ORDER BY tag
+            ON CONFLICT (name) DO NOTHING
+            """,
+            (tags,),
+        )
+        await self.connection.execute(
+            """
             INSERT INTO user_interests (user_id, tag_name)
             SELECT %s, tag FROM unnest(%s::text[]) AS tags(tag) ORDER BY tag
             ON CONFLICT (user_id, tag_name) DO NOTHING

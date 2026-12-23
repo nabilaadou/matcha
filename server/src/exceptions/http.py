@@ -145,3 +145,38 @@ class GeocodingUnconfiguredHTTPError(APIError):
 class NoCityFoundHTTPError(APIError):
     status_code = 422
     detail = "No city was found at this position. Try again or move the pin."
+
+
+class LocationRequired(APIError):
+    status_code = 409
+    detail = "Set your location in My profile to start browsing."
+
+
+class RecommendationUnavailable(APIError):
+    status_code = 503
+    detail = "The recommendation model is unavailable."
+
+
+class BrowseSnapshotExpired(APIError):
+    status_code = 410
+    detail = "Browse results expired. Start again from the first page."
+
+
+class BrowseSnapshotUnavailable(APIError):
+    status_code = 503
+    detail = "Browse results are temporarily unavailable."
+
+
+class SameProfile(APIError):
+    status_code = 400
+    detail = "Choose another profile"
+
+
+class ProfileNotFound(APIError):
+    status_code = 404
+    detail = "Profile not found"
+
+
+class ProfilePictureRequired(APIError):
+    status_code = 409
+    detail = "Both profiles need a profile picture to like"

@@ -1,12 +1,11 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Query
 
 from src.auth.dependencies import get_current_session
 from src.auth.schemas.session import Principal
-from src.exceptions.http import NO_STORE_HEADERS
-from src.user.schemas.interest import Tag
-from src.user.services.interest import InterestService
+from src.profile.schemas.interest import Tag
+from src.profile.services.interest import InterestService
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -23,9 +22,7 @@ async def search_interests(
 async def list_interests(
     current: Annotated[Principal, Depends(get_current_session)],
     interest_service: Annotated[InterestService, Depends()],
-    response: Response,
 ) -> list[str]:
-    response.headers.update(NO_STORE_HEADERS)
     return await interest_service.list_interests(current.user_id)
 
 

@@ -6,9 +6,8 @@ from psycopg.errors import UniqueViolation
 
 from src.auth.services.account import AccountService
 from src.exceptions.business import AccountConflict, InvalidSession
-from src.user.models.profile import Profile
-from src.user.repository.profile import ProfileRepository
-from src.user.schemas.profile import ProfileUpdate
+from src.profile.schemas.profile import Profile, ProfileUpdate
+from src.profile.repository.profile import ProfileRepository
 
 
 class ProfileService:
@@ -32,10 +31,8 @@ class ProfileService:
 
         fields = update.model_dump(exclude_unset=True)
         email = fields.pop("email", None)
-        if email is not None:
-            email = email.lower()
-            if email != (await self.get(user_id)).email:
-                fields.update(email=email, email_verified_at=None)
+        if email is not None and email != (await self.get(user_id)).email:
+            fields.update(email=email, email_verified_at=None)
 
         try:
             await self.profile_repository.update(user_id, fields)

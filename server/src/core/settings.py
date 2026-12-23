@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     azurite_key: SecretStr = Field(min_length=1)
     blob_endpoint: str = Field(min_length=1)
     blob_container: str = Field(min_length=1)
+    blob_picture_prefix: str = ""
     google_client_id: str = Field(min_length=1)
     google_client_secret: SecretStr = Field(min_length=1)
     google_redirect_uri: HttpUrl
