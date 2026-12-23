@@ -1,4 +1,5 @@
 import asyncio
+import logging
 from io import BytesIO
 from typing import Annotated
 from uuid import UUID, uuid4
@@ -12,12 +13,16 @@ from src.exceptions.business import (
     PictureLimit,
     PictureNotFound,
     PictureTooLarge,
+    StorageUnavailable,
 )
 from src.exceptions.http import ProfileNotFound
 from src.profile.repository.picture import PictureRepository
 from src.profile.repository.profile import ProfileRepository
 from src.profile.schemas.picture import Picture
 from src.profile.services.blob import BlobService
+
+
+logger = logging.getLogger(__name__)
 
 
 class PictureService:
@@ -101,7 +106,12 @@ class PictureService:
         pictures.remove(target)
         if target.is_profile_picture and pictures:
             await self.picture_repository.select_primary(user_id, pictures[0].id)
-        await self.blob_service.delete(picture_id)
+        # Commit the shared request transaction before deleting the blob.
+        await self.picture_repository.connection.commit()
+        try:
+            await self.blob_service.delete(picture_id)
+        except StorageUnavailable:
+            logger.warning("Could not delete blob for removed profile picture %s", picture_id)
 
     async def read_public(self, viewer_id: UUID, user_id: UUID, picture_id: UUID) -> bytes:
         profile = await self.profile_repository.get_public(viewer_id, user_id)
